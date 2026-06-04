@@ -1,0 +1,844 @@
+/* ============================================
+   古风贺卡H5 - 全局样式
+   ============================================ */
+
+/* ---------- CSS Variables ---------- */
+:root {
+    /* 古风配色 */
+    --color-gold: #FFD700;
+    --color-vermillion: #C41E3A;
+    --color-brown: #8B4513;
+    --color-antique-gold: #D4A017;
+    --color-ink-dark: #0A0E27;
+    --color-ink-blue: #1A1A3E;
+    --color-brown-dark: #2D1B0E;
+    --color-parchment: #F5DEB3;
+    --color-warm-white: #FFE4B5;
+    --color-ivory: #FFFFF0;
+
+    /* 安全区域 */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+
+    /* 字体 */
+    --font-body: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+}
+
+/* ---------- Reset & Base ---------- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    /* iOS 100vh fix: use dvh */
+    height: 100dvh;
+}
+
+body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: var(--font-body);
+    background: var(--color-ink-dark);
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    /* 注意：不设置全局 touch-action，刮刮乐需要自由触摸 */
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Scene Base ---------- */
+.scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.sub-scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 10;
+    background: rgba(10, 14, 39, 0.95);
+}
+
+.sub-scene-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 14, 39, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* ---------- Fullscreen Video ---------- */
+.fullscreen-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* ============================================
+   Loading Screen
+   ============================================ */
+.loading-screen {
+    z-index: 100;
+    background: var(--color-ink-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.loading-content {
+    text-align: center;
+    padding: 2rem;
+}
+
+.loading-lantern {
+    font-size: 4rem;
+    animation: lantern-sway 2s ease-in-out infinite;
+    margin-bottom: 1.5rem;
+}
+
+@keyframes lantern-sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+
+.loading-text {
+    font-size: 1.1rem;
+    color: var(--color-warm-white);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.2em;
+}
+
+.loading-bar-container {
+    width: 200px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 0 auto 0.5rem;
+}
+
+.loading-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--color-vermillion), var(--color-gold));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.loading-percent {
+    font-size: 0.8rem;
+    color: var(--color-antique-gold);
+}
+
+/* ============================================
+   White Transition (白色淡入淡出转场)
+   ============================================ */
+.white-transition {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    background: #FFFFFF;
+}
+
+/* ============================================
+   Ink Transition (水墨转场 - 备用)
+   ============================================ */
+.ink-transition {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.ink-svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ============================================
+   Touch Hint (首次交互提示)
+   ============================================ */
+.touch-hint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    background: rgba(10, 14, 39, 0.6);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.touch-hint-inner {
+    text-align: center;
+    animation: hint-pulse 2s ease-in-out infinite;
+    transition: transform 0.2s ease;
+}
+
+.touch-hint:hover .touch-hint-inner {
+    transform: scale(1.05);
+}
+
+.touch-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.touch-hint-inner p {
+    font-size: 1.2rem;
+    color: var(--color-warm-white);
+    letter-spacing: 0.3em;
+}
+
+@keyframes hint-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* ============================================
+   Scene: Noodles (长寿面)
+   ============================================ */
+
+/* 筷子点击热区 - 透明区域覆盖视频上筷子位置 */
+.chopstick-area {
+    position: absolute;
+    right: 8%;
+    top: 35%;
+    width: 25%;
+    height: 30%;
+    z-index: 5;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    /* 调试用：加边框看位置，上线前删掉 */
+    /* border: 2px dashed rgba(255, 215, 0, 0.5); */
+}
+
+.chopstick-area:active {
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.noodles-hint {
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    text-align: center;
+    animation: hint-float 2s ease-in-out infinite;
+}
+
+.noodles-hint p {
+    font-size: 1rem;
+    color: var(--color-warm-white);
+    letter-spacing: 0.2em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    background: rgba(10, 14, 39, 0.5);
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+@keyframes hint-float {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-8px); }
+}
+
+/* ============================================
+   Scene: Tree Hub (大树枢纽页)
+   ============================================ */
+.tree-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.tree-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tree-bg-fallback {
+    background: linear-gradient(180deg, #1A1A3E 0%, #2D1B0E 50%, #1A1A3E 100%);
+}
+
+.petal-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ---------- Tree Elements ---------- */
+.tree-elements {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
+.tree-element {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; /* 防止双击缩放，但允许点击 */
+    transition: transform 0.3s ease;
+}
+
+.tree-element:active {
+    transform: scale(0.9) !important;
+}
+
+.tree-element img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+}
+
+.placeholder-element {
+    font-size: 2.5rem;
+    text-align: center;
+    line-height: 70px;
+}
+
+/* 元素发光效果 */
+.element-glow {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    right: -8px;
+    bottom: -8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.tree-element:hover .element-glow,
+.tree-element:active .element-glow {
+    opacity: 1;
+}
+
+/* 电脑端hover放大效果 */
+@media (hover: hover) {
+    .tree-element:hover {
+        transform: scale(1.15) !important;
+        z-index: 5;
+    }
+}
+
+/* 各元素位置和动画 */
+.element-fish {
+    top: 45%;
+    right: 12%;
+    animation: fish-swing 3s ease-in-out infinite;
+}
+
+.element-turtle {
+    top: 25%;
+    left: 15%;
+    animation: turtle-crawl 4s ease-in-out infinite;
+}
+
+.element-letter {
+    top: 60%;
+    left: 20%;
+    animation: letter-flutter 2.5s ease-in-out infinite;
+}
+
+.element-jade {
+    top: 35%;
+    right: 45%;
+    animation: jade-shimmer 3s ease-in-out infinite;
+}
+
+@keyframes fish-swing {
+    0%, 100% { transform: rotate(-5deg) translateY(0); }
+    25% { transform: rotate(0deg) translateY(-5px); }
+    50% { transform: rotate(5deg) translateY(0); }
+    75% { transform: rotate(0deg) translateY(5px); }
+}
+
+@keyframes turtle-crawl {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+}
+
+@keyframes letter-flutter {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+}
+
+@keyframes jade-shimmer {
+    0%, 100% { transform: rotate(0deg); filter: brightness(1); }
+    50% { transform: rotate(2deg); filter: brightness(1.2); }
+}
+
+/* 大树页面提示文字 */
+.tree-hint {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    font-size: 0.85rem;
+    color: rgba(255, 228, 181, 0.7);
+    letter-spacing: 0.3em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+    animation: hint-pulse 2.5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* ============================================
+   Sub-Scene: Fish Video
+   ============================================ */
+.back-btn {
+    position: absolute;
+    top: calc(var(--safe-top) + 16px);
+    right: 16px;
+    z-index: 20;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 50%;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.back-btn:active {
+    background: rgba(255, 215, 0, 0.3);
+    transform: scale(0.9);
+}
+
+.back-btn span {
+    font-size: 1.2rem;
+    color: var(--color-warm-white);
+}
+
+/* ============================================
+   Sub-Scene: Turtle Scratch Card (刮刮乐)
+   ============================================ */
+.scratch-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 2rem;
+}
+
+.scratch-hint {
+    font-size: 1rem;
+    color: var(--color-warm-white);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.scratch-card {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(255, 215, 0, 0.3);
+}
+
+.scratch-bottom {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.scratch-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    cursor: pointer;
+    touch-action: none;
+}
+
+/* ============================================
+   Sub-Scene: Letter Card (信笺贺卡)
+   ============================================ */
+
+/* 封闭状态：信封 */
+.letter-sealed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.letter-envelope {
+    position: relative;
+    width: 660px;
+    height: 480px;
+    max-width: 90vw;
+    max-height: 60vh;
+    cursor: pointer;
+}
+
+.envelope-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
+}
+
+.letter-seal-stamp {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    z-index: 2;
+    letter-spacing: 0;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.letter-seal-stamp:active {
+    transform: translateX(-50%) scale(1.3);
+}
+
+/* 展开状态 */
+.letter-opened {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.letter-card {
+    position: relative;
+    width: 85%;
+    max-width: 340px;
+    background: linear-gradient(180deg, #F5E6C8 0%, #E8D5A8 100%);
+    border-radius: 4px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 215, 0, 0.2);
+    padding: 0;
+    overflow: hidden;
+    animation: letter-unfurl 0.6s ease-out;
+}
+
+@keyframes letter-unfurl {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    100% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+}
+
+.letter-scroll-top,
+.letter-scroll-bottom {
+    height: 24px;
+    background: linear-gradient(90deg, #C4A56E, #D4B87A, #C4A56E);
+    border: 1px solid #A0864E;
+    position: relative;
+}
+
+.letter-scroll-top::after,
+.letter-scroll-bottom::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #A0864E, transparent);
+    transform: translateY(-50%);
+}
+
+.letter-content {
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.letter-title {
+    font-size: 1.5rem;
+    color: var(--color-vermillion);
+    margin-bottom: 1.2rem;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+}
+
+.letter-body p {
+    font-size: 1rem;
+    color: var(--color-brown);
+    line-height: 1.8;
+    margin-bottom: 0.5rem;
+    text-align: left;
+    text-indent: 2em;
+}
+
+.letter-seal-icon {
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    line-height: 48px;
+    border-radius: 50%;
+    background: var(--color-vermillion);
+    color: #fff;
+    font-size: 1.2rem;
+    text-align: center;
+    margin-top: 1.2rem;
+    box-shadow: 0 2px 8px rgba(196, 30, 58, 0.4);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.letter-seal-icon:active {
+    transform: scale(0.9);
+    box-shadow: 0 2px 6px rgba(196, 30, 58, 0.4);
+}
+
+/* ============================================
+   Sub-Scene: Jade → 3D Cake
+   ============================================ */
+.cake-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.candle-hint {
+    position: absolute;
+    bottom: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    text-align: center;
+    animation: hint-float 2s ease-in-out infinite;
+}
+
+.candle-hint p {
+    font-size: 1rem;
+    color: var(--color-warm-white);
+    letter-spacing: 0.2em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    background: rgba(10, 14, 39, 0.5);
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+/* ---------- Fireworks Show (烟花特效表演) ---------- */
+.fireworks-show {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 15;
+    background: #000;
+    overflow: hidden;
+}
+
+.fireworks-show canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.fireworks-close {
+    position: absolute;
+    top: calc(var(--safe-top) + 16px);
+    right: 16px;
+    z-index: 20;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 50%;
+    background: rgba(10, 14, 39, 0.6);
+    backdrop-filter: blur(4px);
+    color: var(--color-warm-white);
+    font-size: 1.2rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.fireworks-close:hover {
+    background: rgba(255, 215, 0, 0.2);
+    transform: scale(1.1);
+}
+
+.fireworks-close:active {
+    background: rgba(255, 215, 0, 0.3);
+    transform: scale(0.9);
+}
+
+/* ============================================
+   Audio Init Overlay
+   ============================================ */
+.audio-init-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 14, 39, 0.7);
+    cursor: pointer;
+}
+
+.audio-init-content {
+    text-align: center;
+    animation: hint-pulse 2s ease-in-out infinite;
+}
+
+.audio-init-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.audio-init-content p {
+    font-size: 1rem;
+    color: var(--color-warm-white);
+    letter-spacing: 0.2em;
+}
+
+/* ============================================
+   Responsive & Mobile Adjustments
+   ============================================ */
+@media screen and (max-width: 380px) {
+    .tree-element {
+        width: 56px;
+        height: 56px;
+    }
+
+    .chopsticks {
+        width: 64px;
+    }
+
+    .scratch-card {
+        width: 240px;
+        height: 240px;
+    }
+
+    .clue-note-paper {
+        width: 220px;
+        padding: 2rem 1.5rem;
+    }
+
+    .clue-note-text {
+        font-size: 1.6rem;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .tree-element {
+        width: 90px;
+        height: 90px;
+    }
+
+    .chopsticks {
+        width: 100px;
+    }
+
+    .scratch-card {
+        width: 320px;
+        height: 320px;
+    }
+
+    .letter-card {
+        max-width: 400px;
+    }
+}
+
+/* iOS safe area padding */
+@supports (padding: env(safe-area-inset-top)) {
+    .back-btn {
+        top: calc(env(safe-area-inset-top) + 16px);
+    }
+}

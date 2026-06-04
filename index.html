@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>叱玄生辰快乐 🏮</title>
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+    <!-- Tailwind CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css?v=20260605k">
+</head>
+<body>
+    <!-- ========== 白色转场遮罩（已弃用，改用交叉溶解） ========== -->
+    <!-- <div id="white-transition" class="white-transition" aria-hidden="true"></div> -->
+
+    <!-- ========== 水墨转场遮罩（备用，当前未启用） ========== -->
+    <div id="ink-transition" class="ink-transition" style="display:none;" aria-hidden="true">
+        <svg class="ink-svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+            <filter id="ink-filter">
+                <feTurbulence id="ink-turbulence" type="fractalNoise" baseFrequency="0.03" numOctaves="4" result="noise" />
+                <feDisplacementMap id="ink-displace" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#ink-filter)" fill="#0A0E27" />
+        </svg>
+    </div>
+
+    <!-- ========== 加载画面 ========== -->
+    <div id="loading-screen" class="scene loading-screen">
+        <div class="loading-content">
+            <div class="loading-lantern">🏮</div>
+            <p class="loading-text">加载中...</p>
+            <div class="loading-bar-container">
+                <div id="loading-bar" class="loading-bar"></div>
+            </div>
+            <p id="loading-percent" class="loading-percent">0%</p>
+        </div>
+    </div>
+
+    <!-- ========== 场景1：开场视频 ========== -->
+    <div id="scene-opening" class="scene" style="display:none;">
+        <video id="opening-video" class="fullscreen-video"
+               playsinline webkit-playsinline x5-video-player-type="h5"
+               x5-video-player-fullscreen="true"
+               preload="auto" muted autoplay>
+            <source src="assets/videos/opening.mp4" type="video/mp4">
+        </video>
+        <!-- 首次交互提示（点击解锁声音 / 视频无法自动播放时手动启动） -->
+        <div id="touch-hint" class="touch-hint" style="display:none;">
+            <div class="touch-hint-inner">
+                <span class="touch-icon">🎶</span>
+                <p>轻触开启声音</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 场景2：长寿面 ========== -->
+    <div id="scene-noodles" class="scene" style="display:none;">
+        <!-- 面和筷子在同一个视频里 -->
+        <video id="noodles-video" class="fullscreen-video"
+               playsinline webkit-playsinline x5-video-player-type="h5"
+               preload="auto" muted>
+            <source src="assets/videos/noodles.mp4" type="video/mp4">
+        </video>
+        <!-- 筷子点击区域（透明热区，覆盖视频上筷子位置） -->
+        <div id="chopstick-area" class="chopstick-area" role="button" aria-label="点击筷子吃面">
+        </div>
+        <div class="noodles-hint">
+            <p>点击筷子吃面</p>
+        </div>
+    </div>
+
+    <!-- ========== 场景3：大树枢纽页 ========== -->
+    <div id="scene-tree" class="scene" style="display:none;">
+        <!-- 大树背景 -->
+        <div class="tree-bg">
+            <img src="assets/gufeng/tree-bg.png" alt="古风大树"
+                 onerror="this.style.display='none'; this.parentElement.classList.add('tree-bg-fallback')">
+        </div>
+        <!-- 花瓣Canvas -->
+        <canvas id="petal-canvas" class="petal-canvas"></canvas>
+
+        <!-- 四个可交互元素 -->
+        <div class="tree-elements">
+            <!-- 金鱼 -->
+            <div id="element-fish" class="tree-element element-fish" data-interaction="fish" role="button" aria-label="点击金鱼">
+                <img src="assets/gufeng/fish.png" alt="金鱼"
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'placeholder-element\'>🐟</div>'">
+                <div class="element-glow"></div>
+            </div>
+
+            <!-- 乌龟 -->
+            <div id="element-turtle" class="tree-element element-turtle" data-interaction="turtle" role="button" aria-label="点击乌龟">
+                <img src="assets/gufeng/turtle.png" alt="乌龟"
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'placeholder-element\'>🐢</div>'">
+                <div class="element-glow"></div>
+            </div>
+
+            <!-- 信笺 -->
+            <div id="element-letter" class="tree-element element-letter" data-interaction="letter" role="button" aria-label="点击信笺">
+                <img src="assets/gufeng/letter.png" alt="信笺"
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'placeholder-element\'>📜</div>'">
+                <div class="element-glow"></div>
+            </div>
+
+            <!-- 玉佩 -->
+            <div id="element-jade" class="tree-element element-jade" data-interaction="jade" role="button" aria-label="点击玉佩">
+                <img src="assets/gufeng/jade.png" alt="玉佩"
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'placeholder-element\'>🌀</div>'">
+                <div class="element-glow"></div>
+            </div>
+        </div>
+
+        <!-- 提示文字 -->
+        <p class="tree-hint">点击树上的信物</p>
+    </div>
+
+    <!-- ========== 子场景A：金鱼视频（全屏浮层） ========== -->
+    <div id="sub-fish" class="sub-scene" style="display:none;">
+        <video id="fish-video" class="fullscreen-video"
+               playsinline webkit-playsinline x5-video-player-type="h5"
+               preload="none">
+            <source src="assets/videos/fish-video.mp4" type="video/mp4">
+        </video>
+        <button class="back-btn back-btn-fish" aria-label="返回">
+            <span>✕</span>
+        </button>
+    </div>
+
+    <!-- ========== 子场景B：乌龟刮刮乐（全屏浮层） ========== -->
+    <div id="sub-turtle" class="sub-scene" style="display:none;">
+        <div class="scratch-container">
+            <p class="scratch-hint">刮开龟壳，看看上面写了什么</p>
+            <div class="scratch-card">
+                <!-- 底层：有字龟壳（刮完后露出） -->
+                <img id="turtle-text-img" class="scratch-bottom" src="assets/gufeng/turtle-text.png" alt="有字龟壳"
+                     onerror="this.src='https://placehold.co/300x300/F5DEB3/8B4513?text=生辰快乐'">
+                <!-- 上层：可擦除Canvas（绘制turtle-blank.png） -->
+                <canvas id="scratch-canvas" class="scratch-top"></canvas>
+            </div>
+        </div>
+        <button class="back-btn back-btn-turtle" aria-label="返回">
+            <span>✕</span>
+        </button>
+    </div>
+
+    <!-- ========== 子场景C：信笺贺卡（浮层弹窗） ========== -->
+    <div id="sub-letter" class="sub-scene sub-scene-overlay" style="display:none;">
+        <!-- 封闭状态：信封+封印 -->
+        <div id="letter-sealed" class="letter-sealed">
+            <div class="letter-envelope">
+                <div id="letter-seal-btn" class="letter-seal-stamp" role="button" aria-label="拆开信笺">
+                    启
+                </div>
+                <img src="assets/gufeng/letter.png" alt="信封" class="envelope-img">
+            </div>
+        </div>
+
+        <!-- 展开状态：信笺内容 -->
+        <div id="letter-opened" class="letter-opened" style="display:none;">
+            <div class="letter-card">
+                <div class="letter-scroll-top"></div>
+                <div class="letter-content">
+                    <h2 class="letter-title">致最好的叱小玄</h2>
+                    <div class="letter-body">
+                        <p>以此声知君久，岁月深长。</p>
+                        <p>愿此后风霜不侵，眉目皆安。</p>
+                        <p>余生所求皆得，岁岁清欢，共守微澜。</p>
+                    </div>
+                    <div class="letter-seal-icon" id="letter-close" role="button" aria-label="封上贺卡">封</div>
+                </div>
+                <div class="letter-scroll-bottom"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 子场景D：玉佩→3D蛋糕（全屏浮层） ========== -->
+    <div id="sub-jade" class="sub-scene" style="display:none;">
+        <!-- Three.js 3D画布容器 -->
+        <div id="cake-container" class="cake-container"></div>
+        <!-- 吹蜡烛提示 -->
+        <div id="candle-hint" class="candle-hint">
+            <p>点击蜡烛许愿 ✨</p>
+        </div>
+        <!-- 烟花特效表演（吹灭蜡烛后） -->
+        <div id="fireworks-show" class="fireworks-show" style="display:none;">
+            <canvas id="fireworks-canvas"></canvas>
+            <button id="fireworks-close" class="fireworks-close" aria-label="返回">✕</button>
+        </div>
+        <button class="back-btn back-btn-jade" aria-label="返回">
+            <span>✕</span>
+        </button>
+    </div>
+
+    <!-- ========== 全局音频初始化遮罩（微信兼容） ========== -->
+    <div id="audio-init-overlay" class="audio-init-overlay" style="display:none;">
+        <div class="audio-init-content">
+            <span class="audio-init-icon">🎶</span>
+            <p>开启声音，体验更佳</p>
+        </div>
+    </div>
+
+    <!-- ========== CDN Libraries ========== -->
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- Howler.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <!-- Three.js r128 (UMD build with examples/js/) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Three.js OrbitControls (jsdelivr hosts full npm package) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- ========== App Scripts ========== -->
+    <script src="js/utils.js?v=20260605j"></script>
+    <script src="js/scene-opening.js?v=20260605g"></script>
+    <script src="js/scene-noodles.js?v=20260605g"></script>
+    <script src="js/scene-tree.js?v=20260605g"></script>
+    <script src="js/interaction-fish.js?v=20260605g"></script>
+    <script src="js/interaction-turtle.js?v=20260605g"></script>
+    <script src="js/interaction-letter.js?v=20260605g"></script>
+    <script src="js/interaction-jade.js?v=20260605l"></script>
+    <script src="js/main.js?v=20260605k"></script>
+</body>
+</html>
