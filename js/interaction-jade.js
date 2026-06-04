@@ -219,11 +219,11 @@ const InteractionJade = (() => {
             (object) => {
                 console.log('[Jade] xuan.fbx loaded, applying blue material...');
 
-                // 统一设为纯蓝色材质
+                // 统一设为纯蓝色材质（哑光，不反光）
                 const blueMat = new THREE.MeshPhongMaterial({
                     color: 0x4A90D9,
-                    specular: 0x6699CC,
-                    shininess: 30
+                    specular: 0x222233,
+                    shininess: 5
                 });
                 object.traverse((child) => {
                     if (child.isMesh) {
