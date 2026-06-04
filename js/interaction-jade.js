@@ -207,7 +207,7 @@ const InteractionJade = (() => {
         );
     }
 
-    // ---- 加载 xuan.fbx 角色模型 ----
+    // ---- 加载 xuan.fbx 角色模型（纯蓝色） ----
     function loadXuanModel() {
         if (typeof THREE.FBXLoader === 'undefined') {
             console.warn('[Jade] FBXLoader not available, skip xuan model');
@@ -217,12 +217,17 @@ const InteractionJade = (() => {
         loader.load(
             'assets/models/xuan.fbx',
             (object) => {
-                console.log('[Jade] xuan.fbx loaded, applying vertex colors...');
+                console.log('[Jade] xuan.fbx loaded, applying blue material...');
 
-                // 遍历所有 Mesh，应用顶点颜色
+                // 统一设为纯蓝色材质
+                const blueMat = new THREE.MeshPhongMaterial({
+                    color: 0x4A90D9,
+                    specular: 0x6699CC,
+                    shininess: 30
+                });
                 object.traverse((child) => {
                     if (child.isMesh) {
-                        applyVertexColorsToMesh(child);
+                        child.material = blueMat;
                     }
                 });
 
@@ -231,13 +236,12 @@ const InteractionJade = (() => {
                 const size = box.getSize(new THREE.Vector3());
                 console.log('[Jade] xuan model size:', size.x.toFixed(2), size.y.toFixed(2), size.z.toFixed(2));
 
-                // 目标高度约 1.2，放在蛋糕顶部
-                const targetHeight = 1.2;
+                // 目标高度约 0.8（缩小），放在蛋糕顶部
+                const targetHeight = 0.8;
                 const scale = targetHeight / size.y;
                 object.scale.set(scale, scale, scale);
 
                 // 放在蛋糕顶部（蛋糕最高点约 y=2.1）
-                // 让模型底部对齐蛋糕顶部
                 const bottomY = box.min.y * scale;
                 object.position.set(0, 2.1 - bottomY, 0);
 
@@ -258,149 +262,6 @@ const InteractionJade = (() => {
                 console.warn('[Jade] xuan.fbx load failed:', error);
             }
         );
-    }
-
-    // ---- 根据空间位置和法线给 Mesh 分配顶点颜色 ----
-    function applyVertexColorsToMesh(mesh) {
-        const geo = mesh.geometry;
-        const posAttr = geo.attributes.position;
-        const normalAttr = geo.attributes.normal;
-        const count = posAttr.count;
-
-        if (count % 3 !== 0) {
-            console.warn('[Jade] Geometry not triangulated, vertex colors may be incorrect');
-        }
-
-        geo.computeBoundingBox();
-        const min = geo.boundingBox.min;
-        const max = geo.boundingBox.max;
-        const minY = min.y, maxY = max.y;
-        const height = maxY - minY;
-        const centerX = (min.x + max.x) / 2;
-        const centerZ = (min.z + max.z) / 2;
-
-        // 颜色定义 (RGB 0-1)
-        const COLORS = {
-            hair:       [0.55, 0.37, 0.24],  // 棕色头发
-            hairBand:   [0.83, 0.69, 0.26],  // 金色发带
-            skin:       [0.96, 0.82, 0.76],  // 肤色
-            eye:        [0.23, 0.35, 0.60],  // 蓝色眼睛
-            robeOut:    [0.66, 0.77, 0.85],  // 外袍浅蓝
-            robeIn:     [1.00, 1.00, 1.00],  // 内搭白
-            belt:       [0.29, 0.44, 0.65],  // 腰带蓝
-            sword:      [0.50, 0.55, 0.65],  // 剑灰蓝
-            swordHilt:  [0.75, 0.70, 0.55],  // 剑柄金
-            shoe:       [0.45, 0.30, 0.20],  // 鞋深棕
-        };
-
-        function pickColor(cx, cy, cz, nx, ny, nz) {
-            const yNorm = (cy - minY) / height;
-            const dx = cx - centerX;
-            const dz = cz - centerZ;
-            const distXZ = Math.sqrt(dx * dx + dz * dz);
-            const frontness = nz; // 越大越朝前
-
-            // ---- 顶部：头发 ----
-            if (yNorm > 0.85) return COLORS.hair;
-
-            // ---- 发带/头顶装饰 ----
-            if (yNorm > 0.75) {
-                // 中间朝前可能是发带，其余是头发
-                if (frontness > 0.5 && Math.abs(dx) < 0.12) return COLORS.hairBand;
-                return COLORS.hair;
-            }
-
-            // ---- 脸部区域 ----
-            if (yNorm > 0.60) {
-                if (frontness > 0.3 && Math.abs(dx) < 0.18) return COLORS.skin;
-                return COLORS.hair;
-            }
-
-            // ---- 眼睛区域 ----
-            if (yNorm > 0.52) {
-                if (frontness > 0.4 && Math.abs(dx) < 0.12 && Math.abs(dx) > 0.03) return COLORS.eye;
-                if (frontness > 0.2 && Math.abs(dx) < 0.18) return COLORS.skin;
-                return COLORS.hair;
-            }
-
-            // ---- 脖子/衣领 ----
-            if (yNorm > 0.42) {
-                if (Math.abs(dx) < 0.12 && frontness > 0.15) return COLORS.robeIn;
-                return COLORS.robeOut;
-            }
-
-            // ---- 胸部 ----
-            if (yNorm > 0.32) {
-                if (Math.abs(dx) < 0.12 && frontness > 0.15) return COLORS.robeIn;
-                return COLORS.robeOut;
-            }
-
-            // ---- 腰部/腰带/剑 ----
-            if (yNorm > 0.23) {
-                // 侧面伸出的部分 - 剑
-                if (distXZ > 0.20 && Math.abs(dx) > Math.abs(dz) * 1.2) {
-                    if (yNorm > 0.28) return COLORS.swordHilt; // 剑柄在上
-                    return COLORS.sword;
-                }
-                // 中间一圈 - 腰带
-                if (Math.abs(dx) < 0.12 && Math.abs(dz) < 0.12) return COLORS.belt;
-                return COLORS.robeOut;
-            }
-
-            // ---- 裙子/下摆 ----
-            if (yNorm > 0.10) {
-                if (Math.abs(dx) < 0.12 && Math.abs(dz) < 0.12) return COLORS.robeIn;
-                return COLORS.robeOut;
-            }
-
-            // ---- 底部：鞋 ----
-            return COLORS.shoe;
-        }
-
-        const colors = new Float32Array(count * 3);
-
-        // 按三角形遍历（每3个顶点一个面）
-        for (let f = 0; f < count; f += 3) {
-            // 计算三角形重心
-            let cx = 0, cy = 0, cz = 0;
-            let nx = 0, ny = 0, nz = 0;
-            for (let j = 0; j < 3; j++) {
-                cx += posAttr.getX(f + j);
-                cy += posAttr.getY(f + j);
-                cz += posAttr.getZ(f + j);
-                if (normalAttr) {
-                    nx += normalAttr.getX(f + j);
-                    ny += normalAttr.getY(f + j);
-                    nz += normalAttr.getZ(f + j);
-                }
-            }
-            cx /= 3; cy /= 3; cz /= 3;
-            nx /= 3; ny /= 3; nz /= 3;
-
-            const [r, g, b] = pickColor(cx, cy, cz, nx, ny, nz);
-
-            // 给三角形的3个顶点分配相同颜色
-            for (let j = 0; j < 3; j++) {
-                colors[(f + j) * 3] = r;
-                colors[(f + j) * 3 + 1] = g;
-                colors[(f + j) * 3 + 2] = b;
-            }
-        }
-
-        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-        // 设置材质使用顶点颜色
-        if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((m) => {
-                if (m) {
-                    m.vertexColors = true;
-                    m.needsUpdate = true;
-                }
-            });
-        } else if (mesh.material) {
-            mesh.material.vertexColors = true;
-            mesh.material.needsUpdate = true;
-        }
     }
 
     // ---- 程序化蛋糕（占位用） ----
