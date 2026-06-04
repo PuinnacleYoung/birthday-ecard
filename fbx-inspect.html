@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>FBX Inspect</title></head>
+<body style="margin:0; background:#333; color:#fff; font-family:monospace; padding:20px;">
+<div id="info">Loading...</div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+const loader = new FBXLoader();
+loader.load('assets/models/xuan.fbx', (object) => {
+    const meshes = [];
+    object.traverse((child) => {
+        if (child.isMesh) {
+            meshes.push({
+                name: child.name,
+                materialName: child.material ? (Array.isArray(child.material) ? child.material.map(m => m.name) : child.material.name) : 'none',
+                vertexCount: child.geometry.attributes.position.count,
+                hasVertexColors: child.geometry.attributes.color !== undefined,
+                hasUV: child.geometry.attributes.uv !== undefined,
+                groups: child.geometry.groups || []
+            });
+        }
+    });
+    
+    let html = `<h2>xuan.fbx 结构分析</h2>`;
+    html += `<p>总Mesh数: ${meshes.length}</p>`;
+    html += `<table border="1" cellpadding="8" style="border-collapse:collapse; color:#fff;">`;
+    html += `<tr style="background:#555;"><th>#</th><th>Mesh名称</th><th>材质名</th><th>顶点数</th><th>有顶点色</th><th>有UV</th><th>材质分组</th></tr>`;
+    meshes.forEach((m, i) => {
+        html += `<tr>`;
+        html += `<td>${i}</td>`;
+        html += `<td>${m.name}</td>`;
+        html += `<td>${Array.isArray(m.materialName) ? m.materialName.join(', ') : m.materialName}</td>`;
+        html += `<td>${m.vertexCount}</td>`;
+        html += `<td>${m.hasVertexColors}</td>`;
+        html += `<td>${m.hasUV}</td>`;
+        html += `<td>${m.groups.length}</td>`;
+        html += `</tr>`;
+    });
+    html += `</table>`;
+    
+    // Also show the full scene hierarchy
+    html += `<h3>场景层级</h3><pre style="background:#222; padding:10px; overflow:auto; max-height:400px;">`;
+    function dump(obj, indent) {
+        html += indent + obj.name + ' (' + obj.type + ')\n';
+        obj.children.forEach(c => dump(c, indent + '  '));
+    }
+    dump(object, '');
+    html += `</pre>`;
+    
+    document.getElementById('info').innerHTML = html;
+}, undefined, (err) => {
+    document.getElementById('info').innerHTML = 'Error: ' + err.message;
+});
+</script>
+</body>
+</html>
