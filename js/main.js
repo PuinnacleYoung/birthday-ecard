@@ -63,7 +63,7 @@ const App = (() => {
     // ---- 预加载 ----
     function preloadAndStart() {
         const assets = [
-            'assets/gufeng/tree-bg.png',
+            'assets/gufeng/tree-bg.jpg',
             'assets/gufeng/fish.png',
             'assets/gufeng/turtle.png',
             'assets/gufeng/letter.png',
